@@ -9,6 +9,8 @@ import SwiftUI
 
 @main
 struct DxportalTestApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+    
     var body: some Scene {
         WindowGroup {
             ContentView()
