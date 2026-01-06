@@ -32,7 +32,7 @@ struct FavoriteArticleListView: View {
     private func fetchFavoriteArticles() {
         let db = Firestore.firestore()
 
-        db.collection("articles")
+        db.collection("favoriteArticles")
             .whereField("deviceId", isEqualTo: DeviceId.get())
             .getDocuments { snapshot, error in
                 guard let documents = snapshot?.documents else {

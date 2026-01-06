@@ -84,7 +84,7 @@ struct WebView: UIViewRepresentable {
             ]
 
             // Firebaseに送信
-            db.collection("articles").addDocument(data: data) { error in
+            db.collection("favoriteArticles").addDocument(data: data) { error in
                 if let error = error {
                     print(
                         "WebView userContentController db.collection error:",
