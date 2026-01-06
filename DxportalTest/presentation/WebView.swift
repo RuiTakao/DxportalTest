@@ -5,6 +5,7 @@
 //  Created by 木村卓央 on 2026/01/05.
 //
 
+import FirebaseFirestore
 import SwiftUI
 import WebKit
 
@@ -13,7 +14,7 @@ struct WebView: UIViewRepresentable {
     let deviceId: String
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(deviceId: deviceId)
+        Coordinator(deviceId: deviceId, url: url)
     }
 
     func makeUIView(context: Context) -> WKWebView {
@@ -35,28 +36,32 @@ struct WebView: UIViewRepresentable {
         config.userContentController.addUserScript(script)
 
         let webView = WKWebView(frame: .zero, configuration: config)
+
         webView.load(URLRequest(url: url))
+
         return webView
     }
 
-    func updateUIView(_ webView: WKWebView, context: Context) {
-
-    }
+    func updateUIView(_ webView: WKWebView, context: Context) {}
 
     final class Coordinator: NSObject,
         WKNavigationDelegate,
         WKScriptMessageHandler
     {
         let deviceId: String
-        
-        init(deviceId: String) {
+        let url: URL
+
+        init(deviceId: String, url: URL) {
             self.deviceId = deviceId
+            self.url = url
         }
-        
+
         func userContentController(
             _ userContentController: WKUserContentController,
             didReceive message: WKScriptMessage
         ) {
+            let db = Firestore.firestore()
+
             // ハンドラがsaveFavoriteArticleではなかった場合
             guard message.name == "saveFavoriteArticle" else { return }
 
@@ -70,10 +75,26 @@ struct WebView: UIViewRepresentable {
                 let url = dict["url"] as? String
             else { return }
 
-            print("imageUrl", imageUrl)
-            print("title", title)
-            print("url", url)
-            print("deviceId", deviceId)
+            // Firebaseに送る形に整える
+            let data: [String: Any] = [
+                "imageUrl": imageUrl,
+                "title": title,
+                "url": url,
+                "deviceId": deviceId,
+            ]
+
+            // Firebaseに送信
+            db.collection("articles").addDocument(data: data) { error in
+                if let error = error {
+                    print(
+                        "WebView userContentController db.collection error:",
+                        error)
+                } else {
+                    print(
+                        "WebView userContentController db.collection success",
+                        data)
+                }
+            }
         }
     }
 }
