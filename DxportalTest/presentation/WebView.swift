@@ -12,6 +12,7 @@ import WebKit
 struct WebView: UIViewRepresentable {
     let url: URL
     let deviceId: String
+    let favoriteUrls: [String]
 
     func makeCoordinator() -> Coordinator {
         Coordinator(deviceId: deviceId, url: url)
@@ -34,6 +35,19 @@ struct WebView: UIViewRepresentable {
         )
         // WebViewにJSコードの注入
         config.userContentController.addUserScript(script)
+
+        // Firebaseに保存されているURLを一つずつ確認し、一致しているURLがあればお気に入り登録済みとみなし、登録済み判定コードを注入する
+        favoriteUrls.forEach { favoriteUrl in
+            if url.absoluteString == favoriteUrl {
+                let isFavoriteArticleOnScript = WKUserScript(
+                    source: "window.__IS_FAVORITE_ARTICLE_ON__ = true;",
+                    injectionTime: .atDocumentStart,
+                    forMainFrameOnly: true
+                )
+                config.userContentController.addUserScript(
+                    isFavoriteArticleOnScript)
+            }
+        }
 
         let webView = WKWebView(frame: .zero, configuration: config)
 

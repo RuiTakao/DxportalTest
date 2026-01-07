@@ -57,7 +57,6 @@ struct FavoriteArticleButton: View {
 
     var body: some View {
         Button {
-            print("FavoriteArticleListView", favoriteArticle.url)
             currentView = .home(url: URL(string: favoriteArticle.url)!)
         } label: {
             HStack {
