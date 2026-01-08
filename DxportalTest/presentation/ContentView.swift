@@ -29,7 +29,7 @@ struct ContentView: View {
                         deviceId: deviceId
                     ).ignoresSafeArea()
                 case .favoriteArticleList:
-                    FavoriteArticleListView(currentView: $currentView)
+                    FavoriteArticleListView(currentView: $currentView, deviceId: deviceId)
                 }
             }
             .toolbar { BottomBar(currentView: $currentView) }

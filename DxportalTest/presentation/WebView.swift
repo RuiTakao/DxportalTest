@@ -61,7 +61,7 @@ struct WebView: UIViewRepresentable {
             let db = Firestore.firestore()
 
             db.collection("favoriteArticles")
-                .whereField("deviceId", isEqualTo: DeviceId.get())
+                .whereField("deviceId", isEqualTo: deviceId)
                 .getDocuments { snapshot, error in
                     print("db.collection")
                     guard let documents = snapshot?.documents else { return }

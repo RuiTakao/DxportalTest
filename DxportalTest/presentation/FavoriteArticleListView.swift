@@ -14,6 +14,8 @@ struct FavoriteArticleListView: View {
 
     // Viewの状態
     @Binding var currentView: ViewType
+    
+    let deviceId: String
 
     var body: some View {
         NavigationStack {
@@ -33,7 +35,7 @@ struct FavoriteArticleListView: View {
         let db = Firestore.firestore()
 
         db.collection("favoriteArticles")
-            .whereField("deviceId", isEqualTo: DeviceId.get())
+            .whereField("deviceId", isEqualTo: deviceId)
             .getDocuments { snapshot, error in
                 guard let documents = snapshot?.documents else {
                     favoriteArticles = []
