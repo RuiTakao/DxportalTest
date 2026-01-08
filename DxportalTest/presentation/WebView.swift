@@ -12,7 +12,6 @@ import WebKit
 struct WebView: UIViewRepresentable {
     let url: URL
     let deviceId: String
-    let favoriteUrls: [String]
 
     func makeCoordinator() -> Coordinator {
         Coordinator(deviceId: deviceId, url: url)
@@ -36,21 +35,8 @@ struct WebView: UIViewRepresentable {
         // WebViewにJSコードの注入
         config.userContentController.addUserScript(script)
 
-        // Firebaseに保存されているURLを一つずつ確認し、一致しているURLがあればお気に入り登録済みとみなし、登録済み判定コードを注入する
-        favoriteUrls.forEach { favoriteUrl in
-            if url.absoluteString == favoriteUrl {
-                let isFavoriteArticleOnScript = WKUserScript(
-                    source: "window.__IS_FAVORITE_ARTICLE_ON__ = true;",
-                    injectionTime: .atDocumentStart,
-                    forMainFrameOnly: true
-                )
-                config.userContentController.addUserScript(
-                    isFavoriteArticleOnScript)
-            }
-        }
-
         let webView = WKWebView(frame: .zero, configuration: config)
-
+        webView.navigationDelegate = context.coordinator
         webView.load(URLRequest(url: url))
 
         return webView
@@ -68,6 +54,33 @@ struct WebView: UIViewRepresentable {
         init(deviceId: String, url: URL) {
             self.deviceId = deviceId
             self.url = url
+        }
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!)
+        {
+            let db = Firestore.firestore()
+
+            db.collection("favoriteArticles")
+                .whereField("deviceId", isEqualTo: DeviceId.get())
+                .getDocuments { snapshot, error in
+                    print("db.collection")
+                    guard let documents = snapshot?.documents else { return }
+                    
+                    let current = webView.url?.absoluteString
+
+                    let matched = documents.contains { doc in
+                        guard let item = FavoriteArticle(doc: doc) else { return false }
+                        return item.url == current
+                    }
+                    
+                    guard matched else { return }
+
+                    let js = """
+                        saveFavoriteArticleIcon.style.color = "#888";
+                        saveFavoriteArticleIcon.removeEventListener("click", saveFavoriteArticleAction)
+                        """
+                    webView.evaluateJavaScript(js)
+                }
         }
 
         func userContentController(
