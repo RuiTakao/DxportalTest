@@ -9,7 +9,7 @@ import FirebaseFirestore
 import SwiftUI
 
 struct FavoriteArticleListView: View {
-    // お気に入り記事リスト
+    // お気に入り記事リスト2
     @State private var favoriteArticles: [FavoriteArticle] = []
 
     // Viewの状態
