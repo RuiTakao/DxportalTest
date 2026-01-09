@@ -63,7 +63,6 @@ struct WebView: UIViewRepresentable {
             db.collection("favoriteArticles")
                 .whereField("deviceId", isEqualTo: deviceId)
                 .getDocuments { snapshot, error in
-                    print("db.collection")
                     guard let documents = snapshot?.documents else { return }
                     
                     let current = webView.url?.absoluteString

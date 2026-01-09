@@ -15,6 +15,7 @@ struct FavoriteArticleListView: View {
     // Viewの状態
     @Binding var currentView: ViewType
     
+    // 端末ID
     let deviceId: String
 
     var body: some View {
@@ -31,6 +32,7 @@ struct FavoriteArticleListView: View {
         }
     }
 
+    // お気に入りデータ取得
     private func fetchFavoriteArticles() {
         let db = Firestore.firestore()
 
